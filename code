@@ -1,492 +1,585 @@
-Experiment 1: Simulate Four-Bit Carry Lookahead Adder (CLA)
-Problem Statement: Simulate a 4-bit Carry Lookahead Adder to perform binary addition and generate the sum and carry output.
-
-module cla(
-    input [3:0] A, B,
-    input Cin,
-    output [3:0] Sum,
-    output Cout
-);
-wire [3:0] P, G;
-wire [4:0] C;
-assign P = A ^ B;
-assign G = A & B;
-assign C[0] = Cin;
-assign C[1] = G[0] | (P[0] & C[0]);
-assign C[2] = G[1] |
-              (P[1] & G[0]) |
-              (P[1] & P[0] & C[0]);
-assign C[3] = G[2] |
-              (P[2] & G[1]) |
-              (P[2] & P[1] & G[0]) |
-              (P[2] & P[1] & P[0] & C[0]);
-assign Cout = G[3] | (P[3] & C[3]);
-assign Sum = P ^ C[3:0];
-endmodule
-
-// Testbench
-module test;
-reg [3:0] A, B;
-reg Cin;
-wire [3:0] Sum;
-wire Cout;
-cla uut(A, B, Cin, Sum, Cout);
-initial begin
-    A = 4'b0101;
-    B = 4'b0011;
-    Cin = 0;
-    #10;
-    $display("A = %b", A);
-    $display("B = %b", B);
-    $display("Sum = %b", Sum);
-    $display("Carry = %b", Cout);
-    $finish;
-end
-endmodule
-
-
-
-
-Experiment 2: Simulate Booth's Algorithm for Signed Multiplication
-Problem Statement: Implement Booth's Algorithm to multiply two signed binary numbers and display the final product.
-
-def booth_multiplication(a, b, n=4):
-    if not (-(1 << (n-1)) <= a < (1 << (n-1))):
-        print("Multiplicand out of range")
-        return
-    if not (-(1 << (n-1)) <= b < (1 << (n-1))):
-        print("Multiplier out of range")
-        return
-    mask = (1 << n) - 1
-    A = 0
-    M = a & mask
-    Q = b & mask
-    Q1 = 0
-    for i in range(n):
-        Q0 = Q & 1
-        if Q0 == 0 and Q1 == 1:
-            A = (A + M) & mask
-        elif Q0 == 1 and Q1 == 0:
-            A = (A - M) & mask
-        sign = A & (1 << (n-1))
-        combined = (A << (n+1)) | (Q << 1) | Q1
-        combined >>= 1
-        if sign:
-            combined |= (1 << (2*n))
-        Q1 = combined & 1
-        Q = (combined >> 1) & mask
-        A = (combined >> (n+1)) & mask
-    result = (A << n) | Q
-    if result & (1 << (2*n-1)):
-        result -= (1 << (2*n))
-    print("Product:", result)
-a = int(input("Enter multiplicand: "))
-b = int(input("Enter multiplier: "))
-booth_multiplication(a, b)
-
-
-
-
-Experiment 3: Simulate Booth's Algorithm for Division Using Restoring Method
-Problem Statement: Implement the Restoring Division Algorithm to calculate the quotient and remainder of two positive integers.
-
-def restoring_division(dividend, divisor, n=4):
-    if divisor == 0:
-        print("Division by zero is not allowed")
-        return
-    if not (0 <= dividend < (1 << n)):
-        print("Dividend must be between 0 and 15")
-        return
-    if not (0 < divisor < (1 << n)):
-        print("Divisor must be between 1 and 15")
-        return
-    A = 0
-    Q = dividend
-    for i in range(n):
-        msb = (Q >> (n-1)) & 1
-        A = (A << 1) | msb
-        Q = (Q << 1) & ((1 << n) - 1)
-        A = A - divisor
-        if A < 0:
-            A = A + divisor
-        else:
-            Q = Q | 1
-    print("Quotient:", Q)
-    print("Remainder:", A)
-dividend = int(input("Enter Dividend: "))
-divisor = int(input("Enter Divisor: "))
-restoring_division(dividend, divisor)
-
-
-
-
-Experiment 4: Implement a Hardwired Control Unit Based on RTL Description
-Problem Statement: Implement a simple Hardwired Control Unit that generates control signals for ADD, SUB, LOAD and STORE instructions using RTL descriptions.
-
-instruction = input(
-    "Enter instruction (ADD/SUB/LOAD/STORE): "
-).upper()
-if instruction == "ADD":
-    print("T0: MAR <- PC")
-    print("T1: MDR <- Memory[MAR]")
-    print("T2: AC <- AC + MDR")
-elif instruction == "SUB":
-    print("T0: MAR <- PC")
-    print("T1: MDR <- Memory[MAR]")
-    print("T2: AC <- AC - MDR")
-elif instruction == "LOAD":
-    print("T0: MAR <- Address")
-    print("T1: MDR <- Memory[MAR]")
-    print("T2: AC <- MDR")
-elif instruction == "STORE":
-    print("T0: MAR <- Address")
-    print("T1: MDR <- AC")
-    print("T2: Memory[MAR] <- MDR")
-else:
-    print("Invalid Instruction")
-
-
-
-
-Experiment 5: Analyze the Operation of a Hardwired Control Unit Based on RTL Description
-Problem Statement: Analyze different instructions and display their corresponding RTL operations and control signals.
-
-instructions = ["ADD", "SUB", "LOAD", "STORE"]
-for op in instructions:
-    print("\nInstruction:", op)
-    if op == "ADD":
-        print("RTL: R1 = R2 + R3")
-        print("Control Signals:")
-        print("ALU_ADD = 1")
-        print("REG_WRITE = 1")
-    elif op == "SUB":
-        print("RTL: R1 = R2 - R3")
-        print("Control Signals:")
-        print("ALU_SUB = 1")
-        print("REG_WRITE = 1")
-    elif op == "LOAD":
-        print("RTL: R1 = Memory")
-        print("Control Signals:")
-        print("MEM_READ = 1")
-        print("REG_WRITE = 1")
-    elif op == "STORE":
-        print("RTL: Memory = R1")
-        print("Control Signals:")
-        print("MEM_WRITE = 1")
-    print("------------------------")
-
-
-
-
-Experiment 6: Analyze Instruction Pipelining Hazards
-Problem Statement: Analyze instruction pipelining and identify structural, data and control hazards.
-
-instructions = [
-    "LOAD R1",
-    "ADD R2, R1",
-    "SUB R3, R4",
-    "LOAD R5",
-    "STORE R5",
-    "BRANCH"
-]
-print("Instruction Pipelining Analysis\n")
-for i in range(len(instructions)):
-    print("Instruction:", instructions[i])
-    if i == 0:
-        print("No Hazard")
-    elif instructions[i].startswith("ADD R2, R1"):
-        print("Data Hazard")
-    elif instructions[i].startswith("STORE R5"):
-        print("Data Hazard")
-    elif instructions[i].startswith("LOAD R5"):
-        print("Structural Hazard")
-    elif instructions[i] == "BRANCH":
-        print("Control Hazard")
-    else:
-        print("No Hazard")
-    print("-------------------")
-
-
-
-
-Experiment 7: Evaluate Cache Memory Performance Using Hit Ratio and Miss Penalty (FIFO)
-Problem Statement: Simulate FIFO cache replacement and calculate cache hits, misses, hit ratio and miss ratio.
-
-cache_size = int(input("Enter cache size: "))
-n = int(input("Enter number of pages: "))
-if cache_size <= 0 or n <= 0:
-    print("Cache size and number of pages must be positive")
-else:
-    pages = []
-    for i in range(n):
-        p = int(input("Enter page: "))
-        pages.append(p)
-    cache = []
-    hits = 0
-    misses = 0
-    for p in pages:
-        if p in cache:
-            hits += 1
-            print(p, "HIT", cache)
-        else:
-            misses += 1
-            if len(cache) == cache_size:
-                cache.pop(0)
-            cache.append(p)
-            print(p, "MISS", cache)
-    hit_ratio = hits / n
-    miss_ratio = misses / n
-    print("\nTotal Hits:", hits)
-    print("Total Misses:", misses)
-    print("Hit Ratio:", round(hit_ratio, 2))
-    print("Miss Ratio:", round(miss_ratio, 2))
-
-
-
-
-Experiment 8: Analyze Cache Memory Performance Using Hit Ratio and Miss Penalty (LRU)
-Problem Statement: Simulate LRU cache replacement and calculate cache hits, misses, hit ratio and miss ratio.
-
-cache_size = int(input("Enter cache size: "))
-n = int(input("Enter number of pages: "))
-if cache_size <= 0 or n <= 0:
-    print("Cache size and number of pages must be positive")
-else:
-    pages = []
-    for i in range(n):
-        p = int(input("Enter page: "))
-        pages.append(p)
-    cache = []
-    hits = 0
-    misses = 0
-    for p in pages:
-        if p in cache:
-            hits += 1
-            cache.remove(p)
-            cache.append(p)
-            print(p, "HIT", cache)
-        else:
-            misses += 1
-            if len(cache) == cache_size:
-                cache.pop(0)
-            cache.append(p)
-            print(p, "MISS", cache)
-    hit_ratio = hits / n
-    miss_ratio = misses / n
-    print("\nTotal Hits:", hits)
-    print("Total Misses:", misses)
-    print("Hit Ratio:", round(hit_ratio, 2))
-    print("Miss Ratio:", round(miss_ratio, 2))
-
-
-
-
-Experiment 9: Analyze Programmed I/O in a Simulated Environment
-Problem Statement: Simulate Programmed I/O in which the CPU continuously checks the device status until the device is ready and then transfers data.
-
-device_status = 0
-print("PROGRAMMED I/O SIMULATION")
-while device_status == 0:
-    print("\nCPU: Checking device status...")
-    device_status = int(
-        input("Enter device status (0 = Busy, 1 = Ready): ")
-    )
-    if device_status == 0:
-        print("Device is busy. CPU keeps waiting.")
-    elif device_status != 1:
-        print("Invalid status. Enter 0 or 1.")
-        device_status = 0
-print("\nDevice is ready!")
-data = input("Enter data from device: ")
-print("CPU received data:", data)
-print("Programmed I/O completed.")
-
-
-
-
-Experiment 10: Analyze Interrupt-Driven I/O in a Simulated Environment
-Problem Statement: Simulate Interrupt-Driven I/O in which the CPU performs other tasks while waiting for an interrupt from the device.
-
-print("INTERRUPT-DRIVEN I/O SIMULATION")
-device_status = 0
-while device_status == 0:
-    print("\nCPU: Performing other tasks...")
-    device_status = int(
-        input("Enter device status (0 = Not Ready, 1 = Ready): ")
-    )
-    if device_status == 0:
-        print("No interrupt received.")
-        print("CPU continues performing other tasks.")
-    elif device_status != 1:
-        print("Invalid status. Enter 0 or 1.")
-        device_status = 0
-print("\nInterrupt received from device!")
-print("CPU: Stopping current task temporarily.")
-print("CPU: Executing Interrupt Service Routine (ISR).")
-data = input("Enter data from device: ")
-print("CPU received data:", data)
-print("ISR completed.")
-print("CPU: Resuming previous task.")
-print("\nInterrupt-Driven I/O completed.")
-
-
-
-
-Experiment 11: Evaluate the Performance of Parallel Execution on a Multi-core CPU
-Problem Statement: Compare sequential and parallel execution of tasks using Python threads and calculate their execution time.
-
-import threading
-import time
-def calculate(n):
-    return n * n
-numbers = [1, 2, 3, 4, 5]
-# Sequential Execution
-start = time.perf_counter(
-results = []
-for n in numbers:
-    results.append(calculate(n))
-seq_time = time.perf_counter() - start
-# Parallel Execution
-start = time.perf_counter()
-threads = []
-parallel_results = [None] * len(numbers)
-def worker(index, value):
-    parallel_results[index] = calculate(value)
-for i, n in enumerate(numbers):
-    t = threading.Thread(
-        target=worker,
-        args=(i, n)
-    )
-    threads.append(t)
-    t.start()
-for t in threads:
-    t.join()
-par_time = time.perf_counter() - start
-print("Sequential Results:", results)
-print("Parallel Results:", parallel_results)
-print("Sequential Time:", round(seq_time, 6))
-print("Parallel Time:", round(par_time, 6))
-print("Number of Tasks:", len(numbers))
-print("Results Verified:", results == parallel_results)
-
-
-
-
-Experiment 12: Develop an Optimized Parallel Execution Strategy Using CPU and GPU Architecture
-Problem Statement: Compare CPU execution with a parallel execution simulation to demonstrate how multiple workers can process tasks simultaneously.
-
-import time
-import threading
-def calculate(start, end):
-    total = 0
-    for i in range(start, end):
-        total += i
-    return total
-N = 1000000
-# CPU Execution
-start = time.perf_counter()
-cpu_result = calculate(1, N + 1)
-cpu_time = time.perf_counter() - start
-# Parallel Execution Simulation
-results = [0] * 4
-def worker(index, start_num, end_num):
-    results[index] = calculate(start_num, end_num)
-start = time.perf_counter()
-threads = []
-step = N // 4
-for i in range(4):
-    start_num = i * step + 1
-    end_num = (i + 1) * step + 1
-    t = threading.Thread(
-        target=worker,
-        args=(i, start_num, end_num)
-    )
-    threads.append(t)
-    t.start()
-for t in threads:
-    t.join()
-parallel_result = sum(results)
-parallel_time = time.perf_counter() - start
-print("CPU Result:", cpu_result)
-print("Parallel Result:", parallel_result)
-print("CPU Time:", round(cpu_time, 6))
-print("Parallel Time:", round(parallel_time, 6))
-print("Results Verified:", cpu_result == parallel_result)
-
-
-
-
-Experiment 13: Design and Optimize an Out-of-Order Execution Model to Enhance Instruction-Level Parallelism (CEP)
-Problem Statement: Simulate Out-of-Order Execution by executing instructions when their dependencies are satisfied.
-
-instructions = [
-    {"name": "I1: LOAD R1", "depends": []},
-    {"name": "I3: MUL R3", "depends": []},
-    {"name": "I2: ADD R2", "depends": ["I1: LOAD R1"]},
-    {"name": "I4: SUB R4", "depends": ["I2: ADD R2"]}
-]
-completed = []
-execution_order = []
-print("OUT-OF-ORDER EXECUTION SIMULATION\n")
-while len(completed) < len(instructions):
-    progress = False
-    for inst in instructions:
-        if inst["name"] not in completed:
-            ready = True
-            for dep in inst["depends"]:
-                if dep not in completed:
-                    ready = False
-                    break
-            if ready:
-                print("Executing:", inst["name"])
-                completed.append(inst["name"])
-                execution_order.append(inst["name"])
-                progress = True
-    if not progress:
-        print("Error: Circular dependency detected.")
-        break
-print("\nEXECUTION ORDER:")
-for inst in execution_order:
-    print(inst)
-if len(completed) == len(instructions):
-    print("\nAll instructions executed successfully.")
-
-
-
-
-Experiment 14: Simulate Booth's Algorithm for Division Using Non-Restoring Method
-Problem Statement: Implement the Non-Restoring Division Algorithm to calculate the quotient and remainder of two positive integers.
-
-def non_restoring_division(dividend, divisor, n=4):
-    if divisor == 0:
-        print("Division by zero is not allowed")
-        return
-    if not (0 <= dividend < (1 << n)):
-        print("Dividend must be between 0 and 15")
-        return
-    if not (0 < divisor < (1 << n)):
-        print("Divisor must be between 1 and 15")
-        return
-    A = 0
-    Q = dividend
-    for i in range(n):
-        # Left shift A and Q together
-        msb = (Q >> (n - 1)) & 1
-        A = (A << 1) | msb
-        Q = (Q << 1) & ((1 << n) - 1)
-        # Add or subtract divisor
-        if A >= 0:
-            A = A - divisor
-        else:
-            A = A + divisor
-        # Set quotient bit
-        if A >= 0:
-            Q = Q | 1
-    # Final correction
-    if A < 0:
-        A = A + divisor
-    print("Quotient:", Q)
-    print("Remainder:", A)
-dividend = int(input("Enter Dividend: "))
-divisor = int(input("Enter Divisor: "))
-non_restoring_division(dividend, divisor)
+################################################################
+#   LINUX LAB: ALL COMMANDS (RHEL / CentOS / AlmaLinux / Fedora)
+#   Run scripts with: bash script.sh   OR   chmod +x script.sh && ./script.sh
+#   /dev/sdb is assumed to be a spare disk (data on it will be erased)
+################################################################
+
+
+################################################################
+# PART A: THE 8 EXPERIMENTS
+################################################################
+
+#===============================================================
+# EXP 1: INSTALL LINUX (post-install verification)
+#===============================================================
+# Install steps: download ISO -> create VM (2GB RAM, 2 CPU, 20GB disk)
+# -> boot ISO -> Install -> set Destination, Software Selection,
+#    Network/Hostname, Root password, User -> Begin Installation -> Reboot
+
+cat /etc/os-release      # distro name and version
+uname -r                 # kernel version
+hostnamectl              # hostname, OS, kernel, architecture
+sudo dnf update -y       # update all packages
+lsblk                    # disk and partition layout
+df -h                    # disk usage
+free -h                  # RAM usage
+
+
+#===============================================================
+# EXP 2: FILE AND DIRECTORY MANAGEMENT
+#===============================================================
+pwd                          # current directory
+ls                           # list files
+ls -l                        # long listing
+ls -a                        # include hidden files
+ls -lh                       # human-readable sizes
+
+mkdir project                # create directory
+mkdir -p dir1/dir2/dir3      # nested directories
+cd project                   # change directory
+cd ..                        # up one level
+cd ~                         # home directory
+rmdir project                # remove EMPTY directory
+
+touch file1.txt              # create empty file
+cat > notes.txt              # type text, Ctrl+D to save
+cat notes.txt                # show content
+more notes.txt               # page by page
+less notes.txt               # scrollable (q to quit)
+head -n 5 notes.txt          # first 5 lines
+tail -n 5 notes.txt          # last 5 lines
+tail -f /var/log/messages    # follow a growing file
+
+cp file1.txt file2.txt       # copy file
+cp -r dir1 dir_backup        # copy directory
+mv file2.txt /tmp/           # move file
+mv old.txt new.txt           # rename
+rm file1.txt                 # delete file
+rm -r dir1                   # delete directory
+rm -rf dir1                  # force delete (careful)
+
+find / -name "notes.txt"     # search by name
+find /home -size +10M        # files over 10 MB
+grep "linux" notes.txt       # search inside file
+grep -i -n "linux" notes.txt # ignore case, show line numbers
+wc -l notes.txt              # count lines
+ln -s /etc/hosts myhosts     # symbolic link
+stat notes.txt               # detailed info
+file notes.txt               # file type
+du -sh /var/log              # directory size
+
+
+#===============================================================
+# EXP 3: USERS, GROUPS AND PERMISSIONS
+#===============================================================
+# ---- Users ----
+sudo useradd ravi
+sudo passwd ravi
+sudo useradd -m -s /bin/bash amit     # -m home dir, -s shell
+sudo usermod -aG wheel ravi           # give sudo access (RHEL)
+sudo usermod -l ravi2 ravi            # rename user
+sudo userdel -r ravi2                 # delete user + home
+id ravi
+whoami
+who
+su - ravi
+
+# ---- Groups ----
+sudo groupadd developers
+sudo usermod -aG developers amit
+sudo gpasswd -d amit developers       # remove from group
+groups amit
+sudo groupdel developers
+
+# ---- Permissions ----
+# r=4  w=2  x=1
+ls -l file.txt
+chmod 755 file.txt                    # numeric
+chmod u+x file.txt                    # symbolic
+chmod g-w,o-r file.txt
+chmod -R 750 mydir                    # recursive
+sudo chown ravi file.txt
+sudo chown ravi:developers file.txt
+sudo chgrp developers file.txt
+umask                                 # show default mask
+umask 022
+chmod u+s file                        # SUID
+chmod g+s dir                         # SGID
+chmod +t dir                          # sticky bit
+# Important files: /etc/passwd  /etc/shadow  /etc/group
+
+
+#===============================================================
+# EXP 4: PROCESS MANAGEMENT
+#===============================================================
+ps
+ps aux                    # all processes
+ps -ef                    # full format with PPID
+top                       # live monitor (q to quit)
+pstree
+pgrep sshd
+pidof sshd
+
+sleep 300 &               # run in background
+jobs
+fg %1                     # bring job 1 to foreground
+bg %1                     # resume in background
+nohup ./script.sh &       # survive logout
+# Ctrl+Z = suspend, Ctrl+C = terminate
+
+kill 1234                 # SIGTERM (polite stop)
+kill -9 1234              # SIGKILL (force)
+kill -l                   # list signals
+pkill sleep
+killall sleep
+
+nice -n 10 sleep 500 &    # start with low priority
+renice -n 5 -p 1234       # change priority of running process
+
+uptime
+free -h
+systemctl status sshd
+sudo systemctl restart sshd
+
+
+#===============================================================
+# EXP 5: STORAGE MANAGEMENT
+#===============================================================
+# ---- View ----
+lsblk
+sudo fdisk -l
+df -h
+blkid
+
+# ---- Partition, format, mount ----
+sudo fdisk /dev/sdb
+#   inside fdisk: n -> p -> Enter -> Enter -> w
+sudo mkfs.xfs /dev/sdb1          # or: sudo mkfs.ext4 /dev/sdb1
+sudo mkdir /mnt/data
+sudo mount /dev/sdb1 /mnt/data
+df -h
+sudo umount /mnt/data
+
+# ---- Permanent mount ----
+sudo blkid /dev/sdb1             # copy the UUID
+sudo nano /etc/fstab
+#   add line:  UUID=<your-uuid>  /mnt/data  xfs  defaults  0 0
+sudo mount -a                    # test fstab
+
+# ---- LVM ----
+sudo pvcreate /dev/sdb1
+sudo vgcreate myvg /dev/sdb1
+sudo lvcreate -L 5G -n mylv myvg
+sudo mkfs.xfs /dev/myvg/mylv
+sudo mount /dev/myvg/mylv /mnt/data
+sudo lvextend -L +2G /dev/myvg/mylv
+sudo xfs_growfs /mnt/data        # for ext4 use: resize2fs
+sudo pvs
+sudo vgs
+sudo lvs
+
+# ---- Swap ----
+sudo mkswap /dev/sdb2
+sudo swapon /dev/sdb2
+swapon --show
+
+
+#===============================================================
+# EXP 6: NETWORKING
+#===============================================================
+ip addr show
+ip link show
+ip route
+hostname
+sudo hostnamectl set-hostname server1.example.com
+
+ping -c 4 google.com
+sudo dnf install traceroute -y
+traceroute google.com
+nslookup google.com
+dig google.com
+ss -tuln
+netstat -tulnp                   # needs net-tools package
+curl -I https://example.com
+wget https://example.com/file.zip
+
+# ---- NetworkManager ----
+nmcli device status
+nmcli connection show
+sudo nmcli con mod ens160 ipv4.method manual \
+     ipv4.addresses 192.168.1.50/24 \
+     ipv4.gateway 192.168.1.1 \
+     ipv4.dns 8.8.8.8
+sudo nmcli con up ens160
+sudo systemctl restart NetworkManager
+nmtui
+
+# ---- Firewall ----
+sudo systemctl status firewalld
+sudo firewall-cmd --list-all
+sudo firewall-cmd --permanent --add-service=http
+sudo firewall-cmd --permanent --add-port=8080/tcp
+sudo firewall-cmd --reload
+
+# ---- Remote access ----
+ssh user@192.168.1.50
+scp file.txt user@192.168.1.50:/tmp/
+
+
+#===============================================================
+# EXP 7: SHELL SCRIPTING (basic programs)
+#===============================================================
+
+# ---- FILE: hello.sh (hello + variables) ----
+#!/bin/bash
+name="Student"
+echo "Hello, $name! Welcome to Linux."
+echo "Today is $(date)"
+
+# ---- FILE: arith.sh (input + arithmetic) ----
+#!/bin/bash
+read -p "Enter first number: " a
+read -p "Enter second number: " b
+echo "Sum        = $((a + b))"
+echo "Difference = $((a - b))"
+echo "Product    = $((a * b))"
+echo "Quotient   = $((a / b))"
+
+# ---- FILE: evenodd.sh ----
+#!/bin/bash
+read -p "Enter a number: " n
+if [ $((n % 2)) -eq 0 ]; then
+    echo "$n is Even"
+else
+    echo "$n is Odd"
+fi
+
+# ---- FILE: table.sh (for loop) ----
+#!/bin/bash
+read -p "Enter a number: " n
+for i in {1..10}; do
+    echo "$n x $i = $((n * i))"
+done
+
+# ---- FILE: factorial.sh (while loop) ----
+#!/bin/bash
+read -p "Enter a number: " n
+fact=1
+i=1
+while [ $i -le $n ]; do
+    fact=$((fact * i))
+    i=$((i + 1))
+done
+echo "Factorial of $n is $fact"
+
+# ---- FILE: menu.sh (case) ----
+#!/bin/bash
+echo "1. Show date  2. Show disk usage  3. Show users"
+read -p "Choose: " ch
+case $ch in
+    1) date ;;
+    2) df -h ;;
+    3) who ;;
+    *) echo "Invalid choice" ;;
+esac
+
+# ---- FILE: greet.sh (function + arguments, run as ./greet.sh Ravi) ----
+#!/bin/bash
+greet() {
+    echo "Hello, $1!"
+}
+greet "$1"
+echo "Total arguments: $#"
+
+# Notes: $var = variable, $(cmd) = command output, $((expr)) = arithmetic
+#        $1 $2 = arguments, $# = arg count, $? = last exit status
+#        -eq -ne -gt -lt -ge -le (numbers), -f (file exists), -d (dir exists)
+
+
+#===============================================================
+# EXP 8: INSTALL GCC AND HELLO WORLD
+#===============================================================
+sudo dnf install gcc -y
+sudo dnf groupinstall "Development Tools" -y
+gcc --version
+nano hello.c
+
+# ---- FILE: hello.c ----
+#include <stdio.h>
+
+int main() {
+    printf("Hello, World!\n");
+    return 0;
+}
+
+# ---- compile and run ----
+gcc hello.c -o hello
+./hello
+# Output: Hello, World!
+
+# ---- compilation stages ----
+gcc -E hello.c -o hello.i     # preprocess
+gcc -S hello.c -o hello.s     # assembly
+gcc -c hello.c -o hello.o     # object file
+gcc hello.o -o hello          # link
+chmod +x hello                # if "Permission denied"
+# Run as ./hello, not just hello
+
+
+################################################################
+# PART B: YOUR 5 LAB QUESTIONS
+################################################################
+
+#===============================================================
+# Q1: EMPLOYEE GROSS SALARY (Basic + Allowance)
+#===============================================================
+
+# ---- FILE: emp_salary.sh ----
+#!/bin/bash
+read -p "Enter Employee ID      : " id
+read -p "Enter Employee Name    : " name
+read -p "Enter Basic Salary     : " salary
+read -p "Enter Allowance Amount : " allowance
+
+gross=$((salary + allowance))
+
+echo "--------------------------------"
+echo "        EMPLOYEE DETAILS        "
+echo "--------------------------------"
+echo "Employee ID     : $id"
+echo "Employee Name   : $name"
+echo "Basic Salary    : $salary"
+echo "Allowance       : $allowance"
+echo "Gross Salary    : $gross"
+echo "--------------------------------"
+
+# ---- Percentage version (HRA 20% + DA 10%), needs bc ----
+sudo dnf install bc -y
+
+# ---- FILE: emp_salary2.sh ----
+#!/bin/bash
+read -p "Enter Employee ID   : " id
+read -p "Enter Employee Name : " name
+read -p "Enter Basic Salary  : " salary
+
+hra=$(echo "$salary * 0.20" | bc)
+da=$(echo "$salary * 0.10" | bc)
+gross=$(echo "$salary + $hra + $da" | bc)
+
+echo "ID: $id | Name: $name"
+echo "Basic: $salary  HRA: $hra  DA: $da"
+echo "Gross Salary: $gross"
+
+
+#===============================================================
+# Q2: COMPARE TWO FILES + KEYWORD SEARCH
+#===============================================================
+cat > file1.txt
+Linux is open source
+Red Hat is an enterprise distribution
+Shell scripting is powerful
+# press Ctrl+D
+
+cat > file2.txt
+Linux is open source
+AlmaLinux is a free RHEL clone
+Shell scripting is powerful
+# press Ctrl+D
+
+# ---- Compare ----
+diff file1.txt file2.txt
+cmp file1.txt file2.txt
+sdiff file1.txt file2.txt
+comm <(sort file1.txt) <(sort file2.txt)
+comm -12 <(sort file1.txt) <(sort file2.txt)     # common lines only
+
+# ---- Keyword search ----
+grep "Linux" file1.txt file2.txt
+grep -n "Linux" file1.txt file2.txt              # line numbers
+grep -i "linux" file1.txt                        # ignore case
+grep -w "Linux" file1.txt file2.txt              # whole word only
+grep -c "Linux" file1.txt                        # count matches
+grep -v "Linux" file1.txt                        # lines without keyword
+grep -l "Red Hat" file1.txt file2.txt            # file names only
+
+# ---- FILE: compare.sh (complete script) ----
+#!/bin/bash
+read -p "Enter first file  : " f1
+read -p "Enter second file : " f2
+read -p "Enter keyword     : " key
+
+if [ ! -f "$f1" ] || [ ! -f "$f2" ]; then
+    echo "One or both files do not exist!"
+    exit 1
+fi
+
+if cmp -s "$f1" "$f2"; then
+    echo "Files are IDENTICAL"
+else
+    echo "Files are DIFFERENT. Differences are:"
+    diff "$f1" "$f2"
+fi
+
+for f in "$f1" "$f2"; do
+    echo "---- Searching '$key' in $f ----"
+    count=$(grep -ic "$key" "$f")
+    if [ "$count" -gt 0 ]; then
+        echo "Found in $count line(s):"
+        grep -in "$key" "$f"
+    else
+        echo "Keyword not found"
+    fi
+done
+
+
+#===============================================================
+# Q3: USER / GROUP MANAGEMENT + FILE PERMISSIONS
+#===============================================================
+# ---- Create group and users ----
+sudo groupadd developers
+sudo useradd -m -s /bin/bash ravi
+sudo passwd ravi
+sudo usermod -aG developers ravi
+sudo useradd -m -G developers amit
+sudo passwd amit
+
+id ravi
+groups ravi
+grep ravi /etc/passwd
+grep developers /etc/group
+
+# ---- Modify / delete ----
+sudo usermod -l ravi_k ravi
+sudo gpasswd -d amit developers
+sudo userdel -r amit
+sudo groupdel developers
+
+# ---- Permissions ----
+touch report.txt
+ls -l report.txt
+chmod 754 report.txt         # owner rwx, group r-x, others r--
+chmod u+x report.txt
+chmod g-w,o-r report.txt
+chmod a+r report.txt
+chmod 600 report.txt
+
+sudo chown ravi report.txt
+sudo chown ravi:developers report.txt
+sudo chgrp developers report.txt
+ls -l report.txt
+
+# ---- Test as another user ----
+su - ravi
+cat /home/amit/secret.txt    # "Permission denied" if blocked
+exit
+
+
+#===============================================================
+# Q4: IF-THEN AND WHILE LOOP SCRIPTS
+#===============================================================
+
+# ---- FILE: posneg.sh (if-elif-else) ----
+#!/bin/bash
+read -p "Enter a number: " n
+if [ $n -gt 0 ]; then
+    echo "$n is Positive"
+elif [ $n -lt 0 ]; then
+    echo "$n is Negative"
+else
+    echo "The number is Zero"
+fi
+
+# ---- FILE: grade.sh ----
+#!/bin/bash
+read -p "Enter marks (0-100): " m
+if [ $m -ge 75 ]; then
+    echo "Grade: Distinction"
+elif [ $m -ge 60 ]; then
+    echo "Grade: First Class"
+elif [ $m -ge 40 ]; then
+    echo "Grade: Pass"
+else
+    echo "Grade: Fail"
+fi
+
+# ---- FILE: sum.sh (while: 1 to N and sum) ----
+#!/bin/bash
+read -p "Enter N: " n
+i=1
+sum=0
+while [ $i -le $n ]; do
+    echo $i
+    sum=$((sum + i))
+    i=$((i + 1))
+done
+echo "Sum of 1 to $n = $sum"
+
+# ---- FILE: digits.sh (while: digit sum and reverse) ----
+#!/bin/bash
+read -p "Enter a number: " n
+orig=$n
+sum=0
+rev=0
+while [ $n -gt 0 ]; do
+    d=$((n % 10))
+    sum=$((sum + d))
+    rev=$((rev * 10 + d))
+    n=$((n / 10))
+done
+echo "Number   : $orig"
+echo "Digit sum: $sum"
+echo "Reverse  : $rev"
+
+# ---- FILE: palindrome.sh (if + while) ----
+#!/bin/bash
+read -p "Enter a number: " n
+orig=$n
+rev=0
+while [ $n -gt 0 ]; do
+    rev=$((rev * 10 + n % 10))
+    n=$((n / 10))
+done
+if [ $orig -eq $rev ]; then
+    echo "$orig is a Palindrome"
+else
+    echo "$orig is NOT a Palindrome"
+fi
+
+# Syntax: if [ cond ]; then ... elif ...; else ...; fi
+#         while [ cond ]; do ... done
+#         spaces inside [ ] are mandatory
+
+
+#===============================================================
+# Q5: GCC COMPILER (Experiment 8)
+#===============================================================
+sudo dnf install gcc -y
+sudo dnf groupinstall "Development Tools" -y
+gcc --version
+
+nano hello.c
+# (same Hello World program as in Exp 8)
+gcc hello.c -o hello
+./hello
+
+# ---- FILE: sum.c (input handling) ----
+#include <stdio.h>
+
+int main()
+{
+    int a, b;
+    printf("Enter two numbers: ");
+    scanf("%d %d", &a, &b);
+    printf("Sum = %d\n", a + b);
+    return 0;
+}
+
+gcc sum.c -o sum
+./sum
+
+# ---- Useful options ----
+gcc hello.c                   # default output is a.out (run ./a.out)
+gcc -Wall hello.c -o hello    # show all warnings
+gcc -g hello.c -o hello       # debug info for gdb
+
+################################ END ################################
